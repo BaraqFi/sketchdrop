@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FAF7F2">
+<title>SketchDrop</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#FAF7F2;--paper2:#F3EFE8;--ink:#2C2416;--ink2:#6B5D4A;--ink3:#A8947C;--ink4:#D4C4AE;
+  --accent:#E8622A;--accent2:#F0884A;--acsoft:rgba(232,98,42,.12);
+  --fsk:'Caveat',cursive;--fb:'DM Sans',sans-serif;
+}
+html,body{height:100%;overflow:hidden;background:var(--paper);-webkit-tap-highlight-color:transparent;}
+#app{height:100%;display:flex;flex-direction:column;}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--ink4);border-radius:2px}
+
+/* DASHBOARD */
+.dash{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--paper);}
+.dash-hdr{padding:22px 24px 0;display:flex;align-items:center;flex-shrink:0;}
+.logo{display:flex;align-items:center;gap:8px;}
+.logo-box{width:32px;height:32px;background:var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.logo-txt{font-family:var(--fsk);font-size:22px;font-weight:700;color:var(--ink);}
+.dash-hero{padding:24px 24px 0;flex-shrink:0;}
+.dash-tag{font-family:var(--fsk);font-size:36px;font-weight:700;color:var(--ink);line-height:1.15;}
+.dash-sub{font-family:var(--fb);font-size:13px;color:var(--ink3);margin-top:6px;font-weight:300;}
+.new-btn{display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:#fff;border:none;border-radius:100px;padding:10px 20px;font-family:var(--fb);font-size:13px;font-weight:500;cursor:pointer;box-shadow:0 4px 16px rgba(232,98,42,.3);margin-top:16px;transition:background .15s,transform .15s;}
+.new-btn:hover{background:var(--accent2);transform:translateY(-1px);}
+.dash-area{flex:1;overflow-y:auto;padding:20px 24px 24px;}
+.sec-lbl{font-family:var(--fb);font-size:10px;font-weight:500;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink3);margin-bottom:11px;}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:11px;}
+.pcard{background:#fff;border-radius:14px;overflow:hidden;cursor:pointer;border:2px solid transparent;transition:border-color .15s,transform .15s,box-shadow .15s;box-shadow:0 2px 10px rgba(44,36,22,.07);}
+.pcard:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 20px rgba(44,36,22,.12);}
+.pcard-prev{height:95px;display:flex;align-items:center;justify-content:center;background:var(--paper2);}
+.pcard-info{padding:9px 11px 10px;border-top:1px solid var(--paper2);}
+.pcard-name{font-family:var(--fsk);font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pcard-meta{font-family:var(--fb);font-size:9px;color:var(--ink3);margin-top:2px;display:flex;align-items:center;justify-content:space-between;}
+.del-btn{width:18px;height:18px;border-radius:4px;border:none;background:transparent;color:var(--ink3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .1s,color .1s;}
+.del-btn:hover{background:#FDECEA;color:#D32F2F;}
+.empty{text-align:center;padding:50px 20px;}
+.empty-sk{font-family:var(--fsk);font-size:20px;color:var(--ink3);margin-top:12px;}
+.empty-h{font-family:var(--fb);font-size:12px;color:var(--ink4);margin-top:4px;}
+
+/* MODAL */
+.ov{position:fixed;inset:0;background:rgba(44,36,22,.4);backdrop-filter:blur(4px);z-index:900;display:flex;align-items:center;justify-content:center;padding:20px;}
+.msheet{background:#fff;border-radius:20px;padding:24px;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(44,36,22,.2);}
+.m-title{font-family:var(--fsk);font-size:24px;font-weight:700;color:var(--ink);margin-bottom:18px;}
+.flabel{font-family:var(--fb);font-size:10px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;color:var(--ink3);margin-bottom:5px;display:block;}
+.finput{width:100%;border:1.5px solid var(--ink4);border-radius:10px;padding:9px 12px;font-family:var(--fsk);font-size:18px;color:var(--ink);background:var(--paper);outline:none;}
+.finput:focus{border-color:var(--accent);}
+.dev-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px;}
+.dcard{border:2px solid var(--ink4);border-radius:12px;padding:13px 9px;text-align:center;cursor:pointer;background:var(--paper);transition:border-color .15s,background .15s;}
+.dcard.on,.dcard:hover{border-color:var(--accent);background:var(--acsoft);}
+.dcard-ico{font-size:24px;margin-bottom:4px;}
+.dcard-lbl{font-family:var(--fb);font-size:11px;font-weight:500;color:var(--ink2);}
+.dcard.on .dcard-lbl{color:var(--accent);}
+.dcard-dim{font-family:var(--fb);font-size:9px;color:var(--ink3);margin-top:1px;}
+.mfooter{display:flex;gap:7px;justify-content:flex-end;margin-top:18px;}
+.btn-cancel{padding:8px 15px;border-radius:100px;border:1.5px solid var(--ink4);background:transparent;font-family:var(--fb);font-size:12px;font-weight:500;color:var(--ink2);cursor:pointer;}
+.btn-cancel:hover{background:var(--paper2);}
+.btn-ok{padding:8px 18px;border-radius:100px;border:none;background:var(--accent);color:#fff;font-family:var(--fb);font-size:12px;font-weight:500;cursor:pointer;}
+.btn-ok:hover{background:var(--accent2);}
+
+/* EDITOR */
+.editor{flex:1;display:flex;flex-direction:column;background:var(--paper2);overflow:hidden;position:relative;}
+
+/* topbar */
+.topbar{position:absolute;top:11px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.93);backdrop-filter:blur(12px);border-radius:100px;padding:5px 11px;box-shadow:0 2px 14px rgba(44,36,22,.1);border:1px solid rgba(44,36,22,.07);white-space:nowrap;max-width:calc(100vw - 20px);transition:opacity .25s;}
+.editor.fs .topbar{opacity:.2;}
+.editor.fs .topbar:hover{opacity:1;}
+.tbk{width:25px;height:25px;border-radius:50%;border:none;background:var(--paper2);color:var(--ink2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tbk:hover{background:var(--ink4);}
+.tproj{font-family:var(--fsk);font-size:15px;font-weight:600;color:var(--ink);max-width:90px;overflow:hidden;text-overflow:ellipsis;}
+.tdiv{width:1px;height:13px;background:var(--ink4);flex-shrink:0;}
+.schip{font-family:var(--fb);font-size:9px;color:var(--ink3);display:flex;align-items:center;gap:3px;padding:2px 6px;background:var(--paper2);border-radius:100px;}
+.sdot{width:4px;height:4px;border-radius:50%;background:#22c55e;}
+.sdot.p{background:#f59e0b;}
+.tbtn{display:flex;align-items:center;gap:3px;padding:3px 9px;border-radius:100px;border:none;font-family:var(--fb);font-size:10px;font-weight:500;cursor:pointer;flex-shrink:0;transition:background .12s;}
+.tbtn.dk{background:var(--ink);color:#fff;}
+.tbtn.dk:hover{background:var(--ink2);}
+.tbtn.gh{background:var(--paper2);color:var(--ink2);}
+.tbtn.gh:hover{background:var(--ink4);}
+
+/* canvas scroll */
+.cscroll{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:65px 20px 105px;position:relative;}
+.cscroll.fh{cursor:crosshair;}
+.cscroll.ar{cursor:crosshair;}
+.editor.fs .cscroll{padding:0;}
+.editor.fs .float-bar{opacity:.25;transition:opacity .25s;}
+.editor.fs .float-bar:hover{opacity:1;}
+
+/* device chrome */
+.frame{position:relative;flex-shrink:0;transform-origin:center;}
+.chrome{background:#1a1a1a;position:relative;box-shadow:0 0 0 1px #111,0 22px 65px rgba(0,0,0,.35);}
+.chrome.mob{border-radius:40px;padding:10px;}
+.chrome.desk{border-radius:9px 9px 0 0;padding:24px 6px 6px;}
+.chrome.bare{background:transparent;border-radius:0;padding:0;box-shadow:none;}
+.menubar{position:absolute;top:0;left:0;right:0;height:24px;background:#2a2a2a;border-radius:9px 9px 0 0;display:flex;align-items:center;padding:0 11px;gap:5px;}
+.wdot{width:8px;height:8px;border-radius:50%;}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:100px;height:25px;background:#1a1a1a;border-radius:0 0 14px 14px;z-index:10;pointer-events:none;}
+.homebar{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:80px;height:3px;background:rgba(255,255,255,.2);border-radius:2px;pointer-events:none;z-index:10;}
+.csurf{width:100%;height:100%;position:relative;overflow:hidden;user-select:none;}
+.chrome.mob .csurf{border-radius:28px;}
+.chrome.desk .csurf{border-radius:2px;}
+.chrome.bare .csurf{border-radius:0;}
+
+/* resize handles */
+.rh{position:absolute;width:11px;height:11px;background:#fff;border:2.5px solid var(--accent);border-radius:3px;transform:translate(-50%,-50%);z-index:60;touch-action:none;pointer-events:all;}
+
+/* freehand canvas */
+.fhc{position:absolute;inset:0;z-index:40;pointer-events:none;}
+.fhc.on{pointer-events:all;}
+
+/* arrow svg */
+.asvg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible;}
+
+/* FLOATING BAR */
+.float-bar{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;}
+.ins-panels{display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;}
+.ipanel{background:#fff;border-radius:16px;box-shadow:0 8px 32px rgba(44,36,22,.16);border:1px solid rgba(44,36,22,.05);overflow:hidden;pointer-events:all;max-width:min(93vw,420px);}
+.ph{padding:11px 15px 8px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--paper2);}
+.ptitle{font-family:var(--fsk);font-size:18px;font-weight:700;color:var(--ink);}
+.pclose{width:24px;height:24px;border-radius:50%;border:none;background:var(--paper2);color:var(--ink2);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.pclose:hover{background:var(--ink4);}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:9px 10px 11px;}
+.sitem{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 5px;border-radius:10px;cursor:pointer;border:1.5px solid transparent;transition:background .1s,border-color .1s;}
+.sitem:hover{background:var(--acsoft);border-color:var(--accent);}
+.slbl{font-family:var(--fb);font-size:8.5px;font-weight:500;color:var(--ink2);text-align:center;}
+.isearch-w{padding:9px 11px 5px;position:relative;}
+.isearch{width:100%;border:1.5px solid var(--ink4);border-radius:100px;padding:7px 12px 7px 31px;font-family:var(--fb);font-size:12px;color:var(--ink);background:var(--paper);outline:none;}
+.isearch:focus{border-color:var(--accent);}
+.isearch-ic{position:absolute;left:22px;top:50%;transform:translateY(-50%);color:var(--ink3);pointer-events:none;}
+.igrid{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:3px 9px 11px;max-height:240px;overflow-y:auto;}
+.iitem{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:8px;cursor:pointer;transition:background .1s;}
+.iitem:hover{background:var(--acsoft);}
+.iname{font-family:var(--fb);font-size:7px;color:var(--ink3);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:38px;}
+.tsgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:11px;}
+.tsitem{border:1.5px solid var(--ink4);border-radius:10px;padding:10px 12px;cursor:pointer;transition:border-color .1s,background .1s;}
+.tsitem:hover{border-color:var(--accent);background:var(--acsoft);}
+.ts-lbl2{font-family:var(--fb);font-size:9px;color:var(--ink3);font-weight:500;margin-top:3px;}
+.hint-box{font-family:var(--fb);font-size:11px;color:var(--ink3);text-align:center;padding:8px 12px;background:var(--paper2);border-radius:9px;line-height:1.5;}
+.panel-btn{width:100%;padding:10px;border-radius:100px;border:none;background:var(--accent);color:#fff;font-family:var(--fb);font-size:12px;font-weight:500;cursor:pointer;}
+.panel-btn:hover{background:var(--accent2);}
+
+/* undo/redo */
+.ur-row{display:flex;gap:3px;pointer-events:all;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-radius:100px;padding:4px 8px;box-shadow:0 2px 10px rgba(44,36,22,.1);}
+.ur-btn{width:26px;height:26px;border-radius:50%;border:none;background:transparent;color:var(--ink2);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.ur-btn:hover{background:var(--paper2);}
+.ur-btn:disabled{opacity:.25;cursor:default;}
+
+/* pill */
+.pill{display:flex;align-items:center;background:var(--ink);border-radius:100px;padding:4px;box-shadow:0 5px 25px rgba(44,36,22,.28);pointer-events:all;transition:all .2s;}
+.pill.cl{padding:0;background:var(--accent);box-shadow:0 4px 20px rgba(232,98,42,.4);}
+.ptog{width:44px;height:44px;border-radius:50%;border:none;background:transparent;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;font-family:var(--fb);transition:transform .22s;}
+.pill:not(.cl) .ptog{width:32px;height:32px;font-size:18px;background:rgba(255,255,255,.1);border-radius:50%;transform:rotate(45deg);}
+.ptools{display:flex;align-items:center;gap:1px;overflow:hidden;max-width:0;transition:max-width .25s;padding:0;}
+.pill:not(.cl) .ptools{max-width:340px;padding:0 4px;}
+.pbtn{width:36px;height:36px;border-radius:50%;border:none;background:transparent;color:rgba(255,255,255,.65);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;flex-shrink:0;transition:background .1s,color .1s;}
+.pbtn:hover{background:rgba(255,255,255,.13);color:#fff;}
+.pbtn.on{background:var(--accent);color:#fff;}
+.pb-lbl{font-family:var(--fb);font-size:6px;font-weight:500;opacity:.8;}
+.pdv{width:1px;height:20px;background:rgba(255,255,255,.14);margin:0 1px;flex-shrink:0;}
+
+/* zoom */
+.zf{position:absolute;top:11px;right:11px;z-index:100;display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border-radius:100px;padding:3px 8px;box-shadow:0 2px 9px rgba(44,36,22,.1);}
+.zbtn{width:20px;height:20px;border-radius:50%;border:none;background:transparent;color:var(--ink2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;font-family:var(--fb);}
+.zbtn:hover{background:var(--paper2);}
+.zpct{font-family:var(--fb);font-size:10px;font-weight:500;color:var(--ink2);min-width:30px;text-align:center;}
+
+/* element mini-toolbar */
+.eltb{position:absolute;background:var(--ink);border-radius:100px;padding:3px 6px;display:flex;align-items:center;gap:1px;box-shadow:0 3px 12px rgba(44,36,22,.24);pointer-events:all;z-index:80;transform:translateX(-50%);}
+.etbtn{width:26px;height:26px;border-radius:50%;border:none;background:transparent;color:rgba(255,255,255,.65);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;}
+.etbtn:hover{background:rgba(255,255,255,.15);color:#fff;}
+.etbtn.red:hover{background:rgba(200,50,50,.3);color:#f88;}
+.etdv{width:1px;height:14px;background:rgba(255,255,255,.18);margin:0 1px;}
+
+/* prop sheet */
+.psov{position:fixed;inset:0;z-index:400;pointer-events:none;}
+.ps{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,480px);background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -5px 30px rgba(44,36,22,.13);pointer-events:all;}
+.pshandle{width:32px;height:3px;background:var(--ink4);border-radius:2px;margin:8px auto 0;}
+.pstitle{font-family:var(--fsk);font-size:18px;font-weight:700;color:var(--ink);padding:10px 17px 0;}
+.psbody{padding:11px 17px 22px;display:flex;flex-direction:column;gap:11px;max-height:58vh;overflow-y:auto;}
+.psrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.pslbl{font-family:var(--fb);font-size:10px;font-weight:500;color:var(--ink3);width:46px;flex-shrink:0;}
+.psection-lbl{font-family:var(--fb);font-size:10px;font-weight:500;color:var(--ink3);margin-bottom:5px;}
+.hinp{border:1.5px solid var(--ink4);border-radius:8px;padding:6px 8px;font-family:monospace;font-size:11px;color:var(--ink);background:var(--paper);outline:none;}
+.hinp:focus{border-color:var(--accent);}
+.ninp{border:1.5px solid var(--ink4);border-radius:8px;padding:6px 8px;font-family:var(--fb);font-size:12px;color:var(--ink);background:var(--paper);outline:none;width:60px;}
+.ninp:focus{border-color:var(--accent);}
+.csw{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink4);cursor:pointer;position:relative;overflow:hidden;flex-shrink:0;}
+.csw input{position:absolute;inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px);opacity:0;cursor:pointer;}
+.cps{display:flex;gap:4px;flex-wrap:wrap;}
+.cp{width:18px;height:18px;border-radius:5px;cursor:pointer;border:1.5px solid transparent;transition:transform .1s;}
+.cp:hover{transform:scale(1.2);border-color:var(--ink3);}
+.range{flex:1;accent-color:var(--accent);min-width:80px;}
+.seg{display:flex;gap:3px;}
+.sg{padding:4px 9px;border-radius:7px;border:1.5px solid var(--ink4);background:var(--paper);font-family:var(--fb);font-size:10px;font-weight:500;color:var(--ink2);cursor:pointer;}
+.sg:hover{border-color:var(--ink2);}
+.sg.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.ps-acts{display:flex;gap:6px;padding-top:2px;}
+.psact{flex:1;padding:8px;border-radius:100px;border:1.5px solid var(--ink4);background:transparent;font-family:var(--fb);font-size:10px;font-weight:500;color:var(--ink2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;}
+.psact:hover{background:var(--paper2);}
+.psact.danger{color:#D32F2F;border-color:#FECACA;}
+.psact.danger:hover{background:#FEF2F2;}
+
+/* toast */
+.toast{position:fixed;top:62px;left:50%;transform:translateX(-50%);background:var(--ink);color:rgba(255,255,255,.9);font-family:var(--fb);font-size:11px;font-weight:500;padding:5px 13px;border-radius:100px;z-index:9999;pointer-events:none;}
+.toast.fade{animation:tst 2.2s forwards;}
+@keyframes tst{0%{opacity:0;transform:translateX(-50%) translateY(-6px)}10%{opacity:1;transform:translateX(-50%) translateY(0)}75%{opacity:1}100%{opacity:0}}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .dash-hdr{padding:16px 16px 0;}
+  .dash-hero{padding:18px 16px 0;}
+  .dash-tag{font-size:28px;}
+  .dash-area{padding:16px 16px 20px;}
+  .cscroll{padding:56px 6px 98px;}
+  .tproj{max-width:65px;}
+  .schip{display:none;}
+}
+@media(max-width:370px){
+  .tdiv.hide-xs{display:none;}
+  .tbtn.gh{display:none;}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+// Use Preact + htm — no transpiler needed, works natively in the browser
+import { h, render, createRef } from 'https://esm.sh/preact@10.19.2';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'https://esm.sh/preact@10.19.2/hooks';
+import htm from 'https://esm.sh/htm@3.1.1';
+
+const html = htm.bind(h);
+
+/* ─── SVG Icons ─── */
+const PATHS = {
+  back:'M19 12H5M12 19l-7-7 7-7', plus:'M12 5v14M5 12h14', x:'M18 6L6 18M6 6l12 12',
+  undo:'M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-2', redo:'M15 14l5-5-5-5M19 9H8a5 5 0 000 10h2',
+  dl:'M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3',
+  search:'M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z',
+  trash:'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6', copy:'M8 8h13v13H8zM4 4v13h3',
+  edit:'M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z',
+  up:'M12 19V5M5 12l7-7 7 7', down:'M12 5v14M5 12l7 7 7-7',
+  fs:'M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3',
+  fsExit:'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
+  pen:'M17 3a2.828 2.828 0 114 4L7.5 20.5 2 22l1.5-5.5L17 3z',
+  arrow:'M5 19L19 5M13 5h6v6',
+  home:'M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z',
+  user:'M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8',
+  settings:'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z',
+  bell:'M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0',
+  mail:'M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 6l-10 7L2 6',
+  phone:'M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.69 13.6a19.79 19.79 0 01-3.07-8.67A2 2 0 013.55 3h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 10a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z',
+  heart:'M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z',
+  star:'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z',
+  map:'M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0zM12 13a3 3 0 100-6 3 3 0 000 6',
+  bookmark:'M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z',
+  wifi:'M5 12.55a11 11 0 0114.08 0M1.42 9a16 16 0 0121.16 0M8.53 16.11a6 6 0 016.95 0M12 20h.01',
+  cloud:'M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z',
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',
+  chart:'M18 20V10M12 20V4M6 20v-6', send:'M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z',
+  link:'M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71',
+  code:'M16 18l6-6-6-6M8 6l-6 6 6 6', terminal:'M4 17l6-6-6-6M12 19h8',
+  zap:'M13 2L3 14h9l-1 8 10-12h-9l1-8z',
+  globe:'M12 2a10 10 0 100 20A10 10 0 0012 2zM2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20',
+  flag:'M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7',
+  key:'M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4',
+  shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+  camera:'M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2zM12 17a4 4 0 100-8 4 4 0 000 8',
+  music:'M9 18V5l12-2v13M9 18a3 3 0 100-6 3 3 0 000 6M21 16a3 3 0 100-6 3 3 0 000 6',
+  msg:'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z',
+  cpu:'M9 9h6v6H9zM2 2h4v4H2zM18 2h4v4h-4zM2 18h4v4H2zM18 18h4v4h-4z',
+  check:'M20 6L9 17l-5-5',
+  sun:'M12 17a5 5 0 100-10 5 5 0 000 10zM12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2',
+  moon:'M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z',
+  smile:'M12 22a10 10 0 100-20 10 10 0 000 20zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01',
+  nav:'M3 12h18M3 6h18M3 18h18',
+  layout:'M3 3h18v18H3zM3 9h18M9 21V9',
+  db:'M12 2c-5 0-9 1.34-9 3v14c0 1.66 4 3 9 3s9-1.34 9-3V5c0-1.66-4-3-9-3zM3 12c0 1.66 4 3 9 3s9-1.34 9-3M3 7c0 1.66 4 3 9 3s9-1.34 9-3',
+  mic:'M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3zM19 10v2a7 7 0 01-14 0v-2M12 19v4',
+  video:'M23 7l-7 5 7 5V7zM1 5h15v14H1z',
+  trend:'M23 6L13.5 15.5 8.5 10.5 1 18M17 6h6v6',
+  inbox:'M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z',
+  alert:'M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01',
+};
+
+function Ic({ n, s = 16, c = 'currentColor', sw = 2 }) {
+  const d = PATHS[n];
+  if (!d) return null;
+  const segs = d.split('M').filter(Boolean).map((seg, i) =>
+    h('path', { key: i, d: `M${seg}` })
+  );
+  return h('svg', { width: s, height: s, viewBox: '0 0 24 24', fill: 'none', stroke: c, 'stroke-width': sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, ...segs);
+}
+
+/* ─── Icon Catalog ─── */
+const ICONS = ['home','user','settings','bell','mail','phone','heart','star','bookmark','camera',
+  'music','video','mic','wifi','cloud','grid','chart','send','link','code',
+  'terminal','zap','globe','flag','key','shield','cpu','db','check','nav',
+  'layout','edit','search','trash','copy','map','msg','smile','sun','moon',
+  'trend','inbox','alert','pen','video','mic'];
+
+/* ─── Shape Defs ─── */
+const SHAPES = [
+  {id:'rect',     label:'Rectangle', br:4,    dw:120,dh:60,  fill:'#E2E8F0'},
+  {id:'square',   label:'Square',    br:4,    dw:80, dh:80,  fill:'#E2E8F0'},
+  {id:'squircle', label:'Squircle',  br:24,   dw:120,dh:60,  fill:'#E2E8F0'},
+  {id:'circle',   label:'Circle',    br:9999, dw:80, dh:80,  fill:'#E2E8F0'},
+  {id:'pill',     label:'Pill',      br:9999, dw:140,dh:44,  fill:'#E2E8F0'},
+  {id:'bar',      label:'Nav Bar',   br:0,    dw:'full',dh:56,fill:'#E2E8F0'},
+  {id:'card',     label:'Card',      br:14,   dw:160,dh:100, fill:'#FFFFFF',stroke:'#E2E8F0',strokeW:1.5},
+  {id:'imgbox',   label:'Image Box', br:8,    dw:140,dh:100, fill:'#CBD5E1'},
+  {id:'line',     label:'Divider',   br:2,    dw:'full',dh:2,fill:'#CBD5E1'},
+  {id:'triangle', label:'Triangle',  br:0,    dw:100,dh:86,  fill:'#E2E8F0',poly:true},
+  {id:'diamond',  label:'Diamond',   br:0,    dw:80, dh:100, fill:'#E2E8F0',poly:true},
+  {id:'hexagon',  label:'Hexagon',   br:0,    dw:100,dh:86,  fill:'#E2E8F0',poly:true},
+  {id:'pentagon', label:'Pentagon',  br:0,    dw:90, dh:86,  fill:'#E2E8F0',poly:true},
+  {id:'star5',    label:'Star',      br:0,    dw:90, dh:90,  fill:'#F59E0B',poly:true},
+  {id:'arrow_r',  label:'Arrow →',   br:0,    dw:120,dh:60,  fill:'#E2E8F0',poly:true},
+  {id:'cross',    label:'Cross',     br:0,    dw:80, dh:80,  fill:'#E2E8F0',poly:true},
+];
+
+const TEXT_STYLES = [
+  {id:'h1',label:'Heading',  size:28,weight:'bold'},
+  {id:'h2',label:'Subhead',  size:18,weight:600},
+  {id:'body',label:'Body',   size:14,weight:'normal'},
+  {id:'cap',label:'Caption', size:11,weight:'normal'},
+  {id:'btn',label:'Button',  size:13,weight:600},
+  {id:'lbl',label:'Label',   size:11,weight:500},
+];
+
+const CPRESETS = ['#FFFFFF','#F1F5F9','#E2E8F0','#94A3B8','#334155','#0F172A',
+  '#6366F1','#3B82F6','#22C55E','#EF4444','#F59E0B','#EC4899','#8B5CF6','#06B6D4'];
+
+/* ─── Polygon path generators ─── */
+function polyPath(id, w, h) {
+  const cx = w/2, cy = h/2;
+  if (id === 'triangle') return `M${cx},0 L${w},${h} L0,${h} Z`;
+  if (id === 'diamond')  return `M${cx},0 L${w},${cy} L${cx},${h} L0,${cy} Z`;
+  if (id === 'pentagon') {
+    const pts = [];
+    for (let i = 0; i < 5; i++) { const a = Math.PI*2*i/5 - Math.PI/2; pts.push(`${cx+cx*Math.cos(a)},${cy+cy*Math.sin(a)}`); }
+    return 'M' + pts.join(' L') + ' Z';
+  }
+  if (id === 'hexagon') {
+    const pts = [];
+    for (let i = 0; i < 6; i++) { const a = Math.PI*2*i/6; pts.push(`${cx+cx*Math.cos(a)},${cy+cy*Math.sin(a)}`); }
+    return 'M' + pts.join(' L') + ' Z';
+  }
+  if (id === 'star5') {
+    const pts = [];
+    for (let i = 0; i < 10; i++) { const a = Math.PI*2*i/10 - Math.PI/2; const r = i%2===0 ? cx : cx*0.4; pts.push(`${cx+r*Math.cos(a)},${cy+r*Math.sin(a)}`); }
+    return 'M' + pts.join(' L') + ' Z';
+  }
+  if (id === 'arrow_r') {
+    const hw = h*0.4, sy = (h-hw)/2, ey = sy+hw, bw = w*0.65;
+    return `M0,${sy} L${bw},${sy} L${bw},0 L${w},${h/2} L${bw},${h} L${bw},${ey} L0,${ey} Z`;
+  }
+  if (id === 'cross') {
+    const t = w*0.28;
+    return `M${t},0 L${w-t},0 L${w-t},${t} L${w},${t} L${w},${h-t} L${w-t},${h-t} L${w-t},${h} L${t},${h} L${t},${h-t} L0,${h-t} L0,${t} L${t},${t} Z`;
+  }
+  return null;
+}
+
+/* ─── Shape Preview SVG ─── */
+function ShapePreview({ id }) {
+  const f = '#94A3B8';
+  const W = 38, H = 28;
+  const svgProps = { width: W, height: H, viewBox: `0 0 ${W} ${H}` };
+  if (id === 'rect')     return h('svg', svgProps, h('rect', {x:2,y:4,width:34,height:20,rx:3,fill:f}));
+  if (id === 'square')   return h('svg', svgProps, h('rect', {x:7,y:3,width:24,height:22,rx:3,fill:f}));
+  if (id === 'squircle') return h('svg', svgProps, h('rect', {x:2,y:3,width:34,height:22,rx:11,fill:f}));
+  if (id === 'circle')   return h('svg', svgProps, h('ellipse', {cx:19,cy:14,rx:13,ry:12,fill:f}));
+  if (id === 'pill')     return h('svg', svgProps, h('rect', {x:2,y:9,width:34,height:10,rx:5,fill:f}));
+  if (id === 'bar')      return h('svg', svgProps, h('rect', {x:0,y:9,width:38,height:10,fill:f}));
+  if (id === 'card')     return h('svg', svgProps, h('rect', {x:2,y:2,width:34,height:24,rx:7,fill:'#fff',stroke:'#E2E8F0','stroke-width':1.5}));
+  if (id === 'imgbox')   return h('svg', svgProps, h('rect',{x:2,y:2,width:34,height:24,rx:4,fill:f}), h('line',{x1:2,y1:2,x2:36,y2:26,stroke:'#fff','stroke-width':1.5}), h('line',{x1:36,y1:2,x2:2,y2:26,stroke:'#fff','stroke-width':1.5}));
+  if (id === 'line')     return h('svg', svgProps, h('line', {x1:3,y1:14,x2:35,y2:14,stroke:f,'stroke-width':2.5}));
+  if (id === 'triangle') return h('svg', svgProps, h('polygon', {points:'19,3 36,25 2,25',fill:f}));
+  if (id === 'diamond')  return h('svg', svgProps, h('polygon', {points:'19,2 36,14 19,26 2,14',fill:f}));
+  if (id === 'hexagon') {
+    const pts=[]; for(let i=0;i<6;i++){const a=Math.PI*2*i/6;pts.push(`${19+12*Math.cos(a)},${14+12*Math.sin(a)}`);}
+    return h('svg', svgProps, h('polygon', {points:pts.join(' '),fill:f}));
+  }
+  if (id === 'pentagon') {
+    const pts=[]; for(let i=0;i<5;i++){const a=Math.PI*2*i/5-Math.PI/2;pts.push(`${19+12*Math.cos(a)},${14+12*Math.sin(a)}`);}
+    return h('svg', svgProps, h('polygon', {points:pts.join(' '),fill:f}));
+  }
+  if (id === 'star5') {
+    const pts=[]; for(let i=0;i<10;i++){const a=Math.PI*2*i/10-Math.PI/2;const r=i%2===0?12:5;pts.push(`${19+r*Math.cos(a)},${14+r*Math.sin(a)}`);}
+    return h('svg', svgProps, h('polygon', {points:pts.join(' '),fill:'#F59E0B'}));
+  }
+  if (id === 'arrow_r')  return h('svg', svgProps, h('polygon', {points:'2,10 24,10 24,5 36,14 24,23 24,18 2,18',fill:f}));
+  if (id === 'cross')    return h('svg', svgProps, h('polygon', {points:'11,2 27,2 27,11 36,11 36,17 27,17 27,26 11,26 11,17 2,17 2,11 11,11',fill:f}));
+  return null;
+}
+
+/* ─── Freehand Recognition ─── */
+function rdp(pts, eps) {
+  if (pts.length <= 2) return pts;
+  const [x1,y1] = pts[0], [x2,y2] = pts[pts.length-1];
+  const len = Math.sqrt((x2-x1)**2 + (y2-y1)**2);
+  let maxD = 0, idx = 0;
+  for (let i = 1; i < pts.length-1; i++) {
+    const d = len === 0 ? Math.sqrt((pts[i][0]-x1)**2 + (pts[i][1]-y1)**2)
+      : Math.abs((y2-y1)*pts[i][0] - (x2-x1)*pts[i][1] + x2*y1 - y2*x1) / len;
+    if (d > maxD) { maxD = d; idx = i; }
+  }
+  if (maxD > eps) return [...rdp(pts.slice(0, idx+1), eps).slice(0,-1), ...rdp(pts.slice(idx), eps)];
+  return [pts[0], pts[pts.length-1]];
+}
+
+function recognizeShape(pts) {
+  if (pts.length < 8) return null;
+  const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const bw = maxX - minX, bh = maxY - minY;
+  if (bw < 12 || bh < 12) return null;
+
+  // Check closure
+  const first = pts[0], last = pts[pts.length-1];
+  const closeDist = Math.sqrt((last[0]-first[0])**2 + (last[1]-first[1])**2);
+  const diagLen = Math.sqrt(bw**2 + bh**2);
+  if (closeDist > diagLen * 0.28) return null;
+
+  const simple = rdp(pts, bw * 0.05);
+  const corners = simple.length - 1;
+  const aspect = bw / bh;
+
+  // Circle check
+  if (aspect > 0.55 && aspect < 1.8 && corners <= 9) {
+    const cx = (minX+maxX)/2, cy = (minY+maxY)/2;
+    const dists = pts.map(p => Math.sqrt((p[0]-cx)**2 + (p[1]-cy)**2));
+    const avg = dists.reduce((a,b)=>a+b) / dists.length;
+    const variance = dists.reduce((a,b)=>a+(b-avg)**2, 0) / dists.length;
+    if (Math.sqrt(variance)/avg < 0.22) return {type:'circle', x:minX, y:minY, w:bw, h:bh};
+  }
+
+  // Triangle: 3 corners
+  if (corners === 3 || corners === 4) return {type:'triangle', x:minX, y:minY, w:bw, h:bh};
+
+  // Square/Rect: 4-5 corners
+  if (corners >= 4 && corners <= 6) {
+    if (aspect > 0.75 && aspect < 1.35) return {type:'square', x:minX, y:minY, w:Math.max(bw,bh), h:Math.max(bw,bh)};
+    return {type:'rect', x:minX, y:minY, w:bw, h:bh};
+  }
+
+  // Pentagon/Hexagon
+  if (corners === 5) return {type:'pentagon', x:minX, y:minY, w:bw, h:bh};
+  if (corners >= 6 && corners <= 8) return {type:'hexagon', x:minX, y:minY, w:bw, h:bh};
+
+  return {type:'rect', x:minX, y:minY, w:bw, h:bh};
+}
+
+/* ─── IndexedDB ─── */
+const openDB = () => new Promise((res, rej) => {
+  const r = indexedDB.open('sketchdrop4', 1);
+  r.onupgradeneeded = e => { const db = e.target.result; if (!db.objectStoreNames.contains('projects')) db.createObjectStore('projects', {keyPath:'id'}); };
+  r.onsuccess = e => res(e.target.result);
+  r.onerror = () => rej(r.error);
+});
+const dbSave = async p => { const db = await openDB(); return new Promise((res,rej) => { const tx = db.transaction('projects','readwrite'); tx.objectStore('projects').put({...p, updatedAt:Date.now()}); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); };
+const dbAll = async () => { const db = await openDB(); return new Promise((res,rej) => { const tx = db.transaction('projects','readonly'); const r = tx.objectStore('projects').getAll(); r.onsuccess=()=>res(r.result||[]); r.onerror=()=>rej(r.error); }); };
+const dbDel = async id => { const db = await openDB(); return new Promise((res,rej) => { const tx = db.transaction('projects','readwrite'); tx.objectStore('projects').delete(id); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); };
+
+const uid = () => Math.random().toString(36).slice(2, 9);
+const clone = x => JSON.parse(JSON.stringify(x));
+const DIMS = { mobile:{w:390,h:844}, desktop:{w:1280,h:800} };
+
+/* ─── Dashboard ─── */
+function Dashboard({ onOpen }) {
+  const [projects, setProjects] = useState([]);
+  const [showNew, setShowNew] = useState(false);
+  const [name, setName] = useState('');
+  const [dev, setDev] = useState('mobile');
+
+  useEffect(() => { dbAll().then(ps => setProjects(ps.sort((a,b) => b.updatedAt - a.updatedAt))); }, []);
+
+  const create = async () => {
+    const p = { id:uid(), name:name.trim()||'Untitled', device:dev, background:'#F8FAFC', elements:[], createdAt:Date.now(), updatedAt:Date.now() };
+    await dbSave(p); setProjects(prev => [p, ...prev]); setShowNew(false); setName(''); onOpen(p);
+  };
+  const del = async (e, id) => { e.stopPropagation(); await dbDel(id); setProjects(prev => prev.filter(p => p.id !== id)); };
+  const fmt = ts => new Date(ts).toLocaleDateString(undefined, {month:'short', day:'numeric'});
+
+  return html`
+    <div class="dash">
+      <div class="dash-hdr">
+        <div class="logo">
+          <div class="logo-box">
+            ${h(Ic, {n:'pen', s:16, c:'#FAF7F2', sw:2.2})}
+          </div>
+          <span class="logo-txt">SketchDrop</span>
+        </div>
+      </div>
+      <div class="dash-hero">
+        <div class="dash-tag">Sketch your ideas,<br/>share them fast.</div>
+        <div class="dash-sub">Wireframe for humans, not designers.</div>
+        <button class="new-btn" onClick=${() => setShowNew(true)}>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New sketch
+        </button>
+      </div>
+      <div class="dash-area">
+        ${projects.length > 0 && html`
+          <div class="sec-lbl">Recent</div>
+          <div class="pgrid">
+            ${projects.map(p => html`
+              <div key=${p.id} class="pcard" onClick=${() => onOpen(p)}>
+                <div class="pcard-prev">
+                  <div style=${{width:p.device==='mobile'?46:82,height:p.device==='mobile'?82:54,background:p.background||'#F8FAFC',borderRadius:4,border:'1.5px solid #D4C4AE'}}></div>
+                </div>
+                <div class="pcard-info">
+                  <div class="pcard-name">${p.name}</div>
+                  <div class="pcard-meta">
+                    <span>${p.device==='mobile'?'📱':'💻'} ${fmt(p.updatedAt)}</span>
+                    <button class="del-btn" onClick=${e => del(e, p.id)}>
+                      ${h(Ic, {n:'trash', s:10})}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `)}
+          </div>
+        `}
+        ${projects.length === 0 && html`
+          <div class="empty">
+            <svg width="58" height="58" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="29" fill="#F3EFE8" stroke="#D4C4AE" stroke-width="2"/><path d="M20 44L30 22 38 36 43 28 50 44" stroke="#A8947C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="43" cy="22" r="4" fill="#E8622A" opacity=".6"/></svg>
+            <div class="empty-sk">Nothing here yet!</div>
+            <div class="empty-h">Tap "New sketch" to start</div>
+          </div>
+        `}
+      </div>
+      ${showNew && html`
+        <div class="ov" onClick=${() => setShowNew(false)}>
+          <div class="msheet" onClick=${e => e.stopPropagation()}>
+            <div class="m-title">New sketch</div>
+            <div style="margin-bottom:15px">
+              <label class="flabel">Name</label>
+              <input class="finput" value=${name} onInput=${e => setName(e.target.value)}
+                onKeyDown=${e => e.key==='Enter' && create()} placeholder="My app idea…" autofocus/>
+            </div>
+            <label class="flabel">Device</label>
+            <div class="dev-grid">
+              <div class=${'dcard' + (dev==='mobile'?' on':'')} onClick=${() => setDev('mobile')}>
+                <div class="dcard-ico">📱</div>
+                <div class="dcard-lbl">Mobile</div>
+                <div class="dcard-dim">390×844</div>
+              </div>
+              <div class=${'dcard' + (dev==='desktop'?' on':'')} onClick=${() => setDev('desktop')}>
+                <div class="dcard-ico">💻</div>
+                <div class="dcard-lbl">Desktop</div>
+                <div class="dcard-dim">1280×800</div>
+              </div>
+            </div>
+            <div class="mfooter">
+              <button class="btn-cancel" onClick=${() => setShowNew(false)}>Cancel</button>
+              <button class="btn-ok" onClick=${create}>Create →</button>
+            </div>
+          </div>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+/* ─── Insert Panels ─── */
+function ShapesPanel({ onInsert, onClose }) {
+  return html`
+    <div class="ipanel" style="width:min(94vw,380px)">
+      <div class="ph"><div class="ptitle">Shapes</div><button class="pclose" onClick=${onClose}>${h(Ic,{n:'x',s:12})}</button></div>
+      <div class="sgrid">
+        ${SHAPES.map(s => html`
+          <div key=${s.id} class="sitem" onClick=${() => onInsert(s)}>
+            ${h(ShapePreview, {id:s.id})}
+            <div class="slbl">${s.label}</div>
+          </div>
+        `)}
+      </div>
+    </div>
+  `;
+}
+
+function IconsPanel({ onInsert, onClose }) {
+  const [q, setQ] = useState('');
+  const filtered = q ? ICONS.filter(i => i.includes(q.toLowerCase())) : ICONS;
+  return html`
+    <div class="ipanel" style="width:min(94vw,330px)">
+      <div class="ph"><div class="ptitle">Icons</div><button class="pclose" onClick=${onClose}>${h(Ic,{n:'x',s:12})}</button></div>
+      <div class="isearch-w">
+        <span class="isearch-ic">${h(Ic,{n:'search',s:11})}</span>
+        <input class="isearch" placeholder="Search…" value=${q} onInput=${e => setQ(e.target.value)} autofocus/>
+      </div>
+      <div class="igrid">
+        ${filtered.map(n => html`
+          <div key=${n} class="iitem" onClick=${() => onInsert(n)} title=${n}>
+            ${h(Ic,{n,s:20})}
+            <div class="iname">${n}</div>
+          </div>
+        `)}
+        ${!filtered.length && html`<div style="grid-column:1/-1;padding:16px;text-align:center;color:#A8947C;font-size:11px;font-family:var(--fb)">No icons found</div>`}
+      </div>
+    </div>
+  `;
+}
+
+function TextPanel({ onInsert, onClose }) {
+  return html`
+    <div class="ipanel" style="width:min(94vw,300px)">
+      <div class="ph"><div class="ptitle">Text</div><button class="pclose" onClick=${onClose}>${h(Ic,{n:'x',s:12})}</button></div>
+      <div class="tsgrid">
+        ${TEXT_STYLES.map(ts => html`
+          <div key=${ts.id} class="tsitem" onClick=${() => onInsert(ts)}>
+            <div style=${{fontFamily:"'Caveat',cursive",fontSize:Math.min(ts.size,18),fontWeight:ts.weight,color:'var(--ink)',lineHeight:1.2}}>${ts.label}</div>
+            <div class="ts-lbl2">${ts.size}px · ${ts.weight}</div>
+          </div>
+        `)}
+      </div>
+    </div>
+  `;
+}
+
+function FreehandPanel({ onStart, onClose, active }) {
+  return html`
+    <div class="ipanel" style="width:min(94vw,270px)">
+      <div class="ph"><div class="ptitle">Freehand</div><button class="pclose" onClick=${onClose}>${h(Ic,{n:'x',s:12})}</button></div>
+      <div style="padding:12px;display:flex;flex-direction:column;gap:9px">
+        <div class="hint-box">Draw a <strong>circle, square, triangle</strong> or rectangle roughly — it'll snap to the right shape.</div>
+        <button class="panel-btn" onClick=${onStart}>${active ? '✓ Drawing… (Esc to cancel)' : 'Start drawing'}</button>
+      </div>
+    </div>
+  `;
+}
+
+function ArrowPanel({ onStart, onClose }) {
+  return html`
+    <div class="ipanel" style="width:min(94vw,260px)">
+      <div class="ph"><div class="ptitle">Arrow</div><button class="pclose" onClick=${onClose}>${h(Ic,{n:'x',s:12})}</button></div>
+      <div style="padding:12px;display:flex;flex-direction:column;gap:9px">
+        <div class="hint-box">Tap once for <strong>start</strong>, tap again for <strong>end</strong>.</div>
+        <button class="panel-btn" onClick=${onStart}>Draw arrow</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ─── Canvas Element ─── */
+function CanvasEl({ el, selected, editingId, onDown, onDblClick, onTextChange }) {
+  const isEdit = editingId === el.id;
+  const base = { position:'absolute', left:el.x, top:el.y, width:el.w, height:el.h, opacity:el.opacity??1, zIndex:el.zIndex??1, cursor:el.locked?'default':'move', userSelect:'none', boxSizing:'border-box' };
+  const outlineStyle = selected ? {outline:'2.5px solid #E8622A', outlineOffset:'2px'} : {};
+  const onMD = e => { if (!el.locked) onDown(e, el.id, null); };
+  const onDBL = () => onDblClick(el.id);
+  const HANDLE_POS = [
+    {id:'nw',x:0,   y:0   }, {id:'n',x:'50%',y:0   }, {id:'ne',x:'100%',y:0   },
+    {id:'e', x:'100%',y:'50%'}, {id:'se',x:'100%',y:'100%'},{id:'s', x:'50%',y:'100%'},
+    {id:'sw',x:0,   y:'100%'},{id:'w', x:0,   y:'50%'},
+  ];
+  const handles = selected ? HANDLE_POS.map(hp => h('div', {
+    key: hp.id, className: 'rh',
+    style: { left:hp.x, top:hp.y, cursor:`${hp.id}-resize` },
+    onMouseDown: e => { e.stopPropagation(); onDown(e, el.id, hp.id); },
+    onTouchStart: e => { e.stopPropagation(); onDown(e, el.id, hp.id); },
+  })) : [];
+
+  if (el.poly) {
+    const d = polyPath(el.id, el.w, el.h);
+    return h('div', { style: {...base}, onMouseDown:onMD, onTouchStart:onMD, onDblClick:onDBL },
+      h('svg', { width:el.w, height:el.h, style:{overflow:'visible', ...outlineStyle, display:'block'} },
+        h('path', { d, fill:el.fill||'#E2E8F0', stroke:el.stroke||'none', 'stroke-width':el.strokeW||0 })
+      ), ...handles
+    );
+  }
+  if (el.type === 'text') {
+    return h('div', { style:{...base,...outlineStyle}, onMouseDown:onMD, onTouchStart:onMD, onDblClick:onDBL },
+      isEdit
+        ? h('textarea', { style:{width:'100%',height:'100%',border:'none',outline:'none',resize:'none',background:'transparent',fontFamily:"'Caveat',cursive",fontSize:el.fontSize||14,fontWeight:el.fontWeight||'normal',color:el.textColor||'#2C2416',textAlign:el.textAlign||'left',lineHeight:1.4,padding:'4px',cursor:'text'}, value:el.text||'', onInput:e=>onTextChange(el.id,e.target.value), onMouseDown:e=>e.stopPropagation(), onClick:e=>e.stopPropagation(), autoFocus:true })
+        : h('div', { style:{width:'100%',height:'100%',fontFamily:"'Caveat',cursive",fontSize:el.fontSize||14,fontWeight:el.fontWeight||'normal',color:el.textColor||'#2C2416',textAlign:el.textAlign||'left',lineHeight:1.4,padding:'4px',whiteSpace:'pre-wrap',wordBreak:'break-word',overflow:'hidden',background:el.fill&&el.fill!=='transparent'?el.fill:'transparent',borderRadius:el.br||0} },
+          el.text || h('span', {style:{color:'#C4B49A',fontStyle:'italic',fontSize:12}}, 'Double-tap to type…')
+        ),
+      ...handles
+    );
+  }
+  if (el.type === 'icon') {
+    return h('div', { style:{...base,display:'flex',alignItems:'center',justifyContent:'center',background:el.fill&&el.fill!=='transparent'?el.fill:'transparent',borderRadius:el.br||0,...outlineStyle}, onMouseDown:onMD, onTouchStart:onMD, onDblClick:onDBL },
+      h(Ic, {n:el.iconName||'star', s:Math.min(el.w,el.h)*0.65, c:el.iconColor||'#334155'}),
+      ...handles
+    );
+  }
+  if (el.type === 'imgbox') {
+    return h('div', { style:base, onMouseDown:onMD, onTouchStart:onMD, onDblClick:onDBL },
+      h('div', { style:{width:'100%',height:'100%',background:el.fill||'#CBD5E1',borderRadius:el.br||8,overflow:'hidden',position:'relative',...outlineStyle} },
+        h('svg', {style:{position:'absolute',inset:0,width:'100%',height:'100%'}, viewBox:'0 0 100 100', preserveAspectRatio:'none'},
+          h('line',{x1:0,y1:0,x2:100,y2:100,stroke:'rgba(255,255,255,.5)','stroke-width':2}),
+          h('line',{x1:100,y1:0,x2:0,y2:100,stroke:'rgba(255,255,255,.5)','stroke-width':2}),
+        )
+      ), ...handles
+    );
+  }
+  // rect, circle, squircle, card, pill, bar, line
+  return h('div', { style:{...base, background:el.fill||'#E2E8F0', border:`${el.strokeW||0}px solid ${el.stroke||'transparent'}`, borderRadius:el.type==='circle'?'50%':(el.br??4), ...outlineStyle}, onMouseDown:onMD, onTouchStart:onMD, onDblClick:onDBL },
+    ...handles
+  );
+}
+
+/* ─── Arrow SVG layer ─── */
+function ArrowLayer({ elements, selectedId, onSelect, drawingArrow, cursorPos }) {
+  const arrows = elements.filter(e => e.type === 'arrow');
+  const head = (x1,y1,x2,y2,sz=9) => {
+    const a = Math.atan2(y2-y1, x2-x1);
+    return `${x2-sz*Math.cos(a-Math.PI/6)},${y2-sz*Math.sin(a-Math.PI/6)} ${x2},${y2} ${x2-sz*Math.cos(a+Math.PI/6)},${y2-sz*Math.sin(a+Math.PI/6)}`;
+  };
+  return h('svg', {class:'asvg'},
+    ...arrows.map(a => {
+      const sel = selectedId === a.id, col = a.color || '#6366F1';
+      return h('g', {key:a.id},
+        h('line', {x1:a.x1,y1:a.y1,x2:a.x2,y2:a.y2,stroke:'transparent','stroke-width':14,style:{cursor:'pointer',pointerEvents:'stroke'},onClick:()=>onSelect(a.id)}),
+        h('line', {x1:a.x1,y1:a.y1,x2:a.x2,y2:a.y2,stroke:sel?'#E8622A':col,'stroke-width':a.sw||2,'stroke-dasharray':a.dashed?'7 4':undefined}),
+        h('polyline', {points:head(a.x1,a.y1,a.x2,a.y2),fill:sel?'#E8622A':col,stroke:'none'}),
+        a.bidir && h('polyline', {points:head(a.x2,a.y2,a.x1,a.y1),fill:sel?'#E8622A':col,stroke:'none'}),
+        sel && h('circle',{cx:a.x1,cy:a.y1,r:6,fill:'#E8622A',stroke:'#fff','stroke-width':2}),
+        sel && h('circle',{cx:a.x2,cy:a.y2,r:6,fill:'#E8622A',stroke:'#fff','stroke-width':2}),
+      );
+    }),
+    drawingArrow && cursorPos && h('g', null,
+      h('line',{x1:drawingArrow.x1,y1:drawingArrow.y1,x2:cursorPos.x,y2:cursorPos.y,stroke:'#E8622A','stroke-width':2,'stroke-dasharray':'6 3'}),
+      h('circle',{cx:drawingArrow.x1,cy:drawingArrow.y1,r:5,fill:'#E8622A'}),
+    )
+  );
+}
+
+/* ─── Prop Sheet ─── */
+function PropSheet({ el, onUpdate, onDelete, onDuplicate, onChangeIcon, onClose }) {
+  if (!el) return null;
+  const upd = (k, v) => onUpdate(el.id, {[k]:v});
+  const updN = (k, v) => { const n = parseFloat(v); if (!isNaN(n)) onUpdate(el.id, {[k]:n}); };
+  const typeLabels = {rect:'Rectangle',square:'Square',squircle:'Squircle',circle:'Circle',pill:'Pill',bar:'Nav Bar',card:'Card',imgbox:'Image Box',line:'Divider',text:'Text',icon:'Icon',arrow:'Arrow',triangle:'Triangle',diamond:'Diamond',hexagon:'Hexagon',pentagon:'Pentagon',star5:'Star',arrow_r:'Arrow Shape',cross:'Cross'};
+  return html`
+    <div class="psov" onClick=${onClose}>
+      <div class="ps" onClick=${e => e.stopPropagation()}>
+        <div class="pshandle"></div>
+        <div class="pstitle">${typeLabels[el.type] || el.type}</div>
+        <div class="psbody">
+          ${el.type !== 'arrow' && html`
+            <div>
+              <div class="psection-lbl">Fill color</div>
+              <div class="psrow">
+                <div class="csw" style=${{background:el.fill||'transparent'}}>
+                  <input type="color" value=${(el.fill&&el.fill!=='transparent')?el.fill:'#ffffff'} onChange=${e=>upd('fill',e.target.value)}/>
+                </div>
+                <input class="hinp" value=${el.fill||'transparent'} onInput=${e=>upd('fill',e.target.value)} style="width:90px"/>
+                <div class="cps">
+                  ${CPRESETS.map(c => html`<div key=${c} class="cp" style=${{background:c}} onClick=${()=>upd('fill',c)}></div>`)}
+                </div>
+              </div>
+            </div>
+          `}
+          ${!['arrow','text'].includes(el.type) && !el.poly && html`
+            <div class="psrow">
+              <span class="pslbl">Stroke</span>
+              <div class="csw" style=${{background:el.stroke||'#ccc'}}><input type="color" value=${el.stroke||'#cccccc'} onChange=${e=>upd('stroke',e.target.value)}/></div>
+              <input class="hinp" value=${el.stroke||'none'} onInput=${e=>upd('stroke',e.target.value)} style="width:80px"/>
+              <input type="number" class="ninp" value=${el.strokeW||0} min="0" max="20" onInput=${e=>updN('strokeW',e.target.value)} placeholder="px"/>
+            </div>
+          `}
+          ${!['circle','line','arrow','imgbox'].includes(el.type) && !el.poly && html`
+            <div class="psrow">
+              <span class="pslbl">Radius</span>
+              <input type="range" class="range" min="0" max="80" value=${el.br||0} onInput=${e=>updN('br',e.target.value)}/>
+              <span style="font-size:10px;color:var(--ink3);width:24px">${el.br||0}</span>
+            </div>
+          `}
+          <div class="psrow">
+            <span class="pslbl">Opacity</span>
+            <input type="range" class="range" min="0" max="1" step=".01" value=${el.opacity??1} onInput=${e=>updN('opacity',e.target.value)}/>
+            <span style="font-size:10px;color:var(--ink3);width:28px">${Math.round((el.opacity??1)*100)}%</span>
+          </div>
+          <div class="psrow">
+            <span class="pslbl">Size</span>
+            <span style="font-size:10px;color:var(--ink3)">W</span>
+            <input type="number" class="ninp" value=${Math.round(el.w||0)} min="10" onInput=${e=>updN('w',e.target.value)}/>
+            <span style="font-size:10px;color:var(--ink3)">H</span>
+            <input type="number" class="ninp" value=${Math.round(el.h||0)} min="10" onInput=${e=>updN('h',e.target.value)}/>
+          </div>
+          ${el.type === 'text' && html`
+            <div class="psrow">
+              <span class="pslbl">Color</span>
+              <div class="csw" style=${{background:el.textColor||'#2C2416'}}><input type="color" value=${el.textColor||'#2C2416'} onChange=${e=>upd('textColor',e.target.value)}/></div>
+              <input class="hinp" value=${el.textColor||'#2C2416'} onInput=${e=>upd('textColor',e.target.value)} style="width:80px"/>
+            </div>
+            <div class="psrow">
+              <span class="pslbl">Font</span>
+              <input type="number" class="ninp" min="8" max="100" value=${el.fontSize||14} onInput=${e=>updN('fontSize',e.target.value)}/>
+              <div class="seg">
+                ${['normal','bold'].map(w => html`<button key=${w} class=${'sg'+(el.fontWeight===w?' on':'')} onClick=${()=>upd('fontWeight',w)}>${w==='bold'?'B':'Aa'}</button>`)}
+              </div>
+              <div class="seg">
+                ${['left','center','right'].map(a => html`<button key=${a} class=${'sg'+((el.textAlign||'left')===a?' on':'')} onClick=${()=>upd('textAlign',a)}>${a[0].toUpperCase()}</button>`)}
+              </div>
+            </div>
+          `}
+          ${el.type === 'icon' && html`
+            <div class="psrow">
+              <span class="pslbl">Icon</span>
+              <div class="csw" style=${{background:el.iconColor||'#334155'}}><input type="color" value=${el.iconColor||'#334155'} onChange=${e=>upd('iconColor',e.target.value)}/></div>
+              <button class="btn-cancel" style="font-size:10px" onClick=${()=>onChangeIcon(el.id)}>Change icon</button>
+            </div>
+          `}
+          ${el.type === 'arrow' && html`
+            <div class="psrow">
+              <span class="pslbl">Color</span>
+              <div class="csw" style=${{background:el.color||'#6366F1'}}><input type="color" value=${el.color||'#6366F1'} onChange=${e=>upd('color',e.target.value)}/></div>
+            </div>
+            <div class="psrow">
+              <span class="pslbl">Style</span>
+              <div class="seg">
+                ${['solid','dashed'].map(s => html`<button key=${s} class=${'sg'+((el.dashed?'dashed':'solid')===s?' on':'')} onClick=${()=>upd('dashed',s==='dashed')}>${s}</button>`)}
+              </div>
+              <div class="seg">
+                <button class=${'sg'+(!el.bidir?' on':'')} onClick=${()=>upd('bidir',false)}>→</button>
+                <button class=${'sg'+(el.bidir?' on':'')} onClick=${()=>upd('bidir',true)}>↔</button>
+              </div>
+            </div>
+          `}
+          <div class="ps-acts">
+            <button class="psact" onClick=${()=>onDuplicate(el.id)}>${h(Ic,{n:'copy',s:11})} Duplicate</button>
+            <button class="psact danger" onClick=${()=>{onDelete(el.id);onClose();}}>${h(Ic,{n:'trash',s:11})} Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ─── Editor ─── */
+function Editor({ project: initP, onBack }) {
+  const [project, setProject] = useState(initP);
+  const [selId, setSelId] = useState(null);
+  const [editId, setEditId] = useState(null);
+  const [tbOpen, setTbOpen] = useState(false);
+  const [panel, setPanel] = useState(null);
+  const [drawArrow, setDrawArrow] = useState(null);
+  const [cursorPos, setCursorPos] = useState(null);
+  const [fhActive, setFhActive] = useState(false);
+  const [fhPts, setFhPts] = useState([]);
+  const [fhDrawing, setFhDrawing] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const [saved, setSaved] = useState(true);
+  const [toast, setToast] = useState(null);
+  const [hist, setHist] = useState([JSON.stringify(initP.elements)]);
+  const [hIdx, setHIdx] = useState(0);
+  const [showProp, setShowProp] = useState(false);
+  const [iconChangeId, setIconChangeId] = useState(null);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  const canvasRef = useRef(null);
+  const fhCanvasRef = useRef(null);
+  const dragRef = useRef(null);
+  const saveTO = useRef(null);
+
+  const els = project.elements;
+  const dims = DIMS[project.device];
+
+  /* ── Fit zoom ── */
+  useEffect(() => {
+    const fit = () => {
+      const el = document.querySelector('.cscroll');
+      if (!el) return;
+      const aw = el.clientWidth - (fullscreen ? 0 : 40);
+      const ah = el.clientHeight - (fullscreen ? 0 : 140);
+      const cw = fullscreen ? window.innerWidth : dims.w;
+      const ch = fullscreen ? window.innerHeight : dims.h;
+      setZoom(Math.min(aw / cw, ah / ch, 1));
+    };
+    const t = setTimeout(fit, 60);
+    window.addEventListener('resize', fit);
+    return () => { clearTimeout(t); window.removeEventListener('resize', fit); };
+  }, [fullscreen, dims]);
+
+  /* ── Autosave ── */
+  useEffect(() => {
+    setSaved(false); clearTimeout(saveTO.current);
+    saveTO.current = setTimeout(() => dbSave(project).then(() => setSaved(true)), 2000);
+    return () => clearTimeout(saveTO.current);
+  }, [project]);
+
+  /* ── Keyboard ── */
+  useEffect(() => {
+    const h = e => {
+      if (editId) return;
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && e.key === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+      else if (mod && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) { e.preventDefault(); redo(); }
+      else if (mod && e.key === 'd') { e.preventDefault(); if (selId) dupeEl(selId); }
+      else if ((e.key === 'Delete' || e.key === 'Backspace') && selId) delEl(selId);
+      else if (e.key === 'Escape') { setSelId(null); setPanel(null); setDrawArrow(null); setEditId(null); setFhActive(false); setFhPts([]); setFhDrawing(false); }
+      if (selId && !mod) {
+        const d = e.shiftKey ? 10 : 1;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); updEl(selId, el => ({...el, x:el.x-d})); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); updEl(selId, el => ({...el, x:el.x+d})); }
+        if (e.key === 'ArrowUp') { e.preventDefault(); updEl(selId, el => ({...el, y:el.y-d})); }
+        if (e.key === 'ArrowDown') { e.preventDefault(); updEl(selId, el => ({...el, y:el.y+d})); }
+      }
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [selId, editId, hIdx]);
+
+  /* ── History ── */
+  const pushH = useCallback(newEls => {
+    const snap = JSON.stringify(newEls);
+    setHist(prev => [...prev.slice(0, hIdx+1), snap]);
+    setHIdx(i => i + 1);
+  }, [hIdx]);
+
+  const undo = useCallback(() => {
+    if (hIdx <= 0) return;
+    const idx = hIdx - 1; setHIdx(idx);
+    setProject(p => ({...p, elements: JSON.parse(hist[idx])}));
+    showToastMsg('Undo');
+  }, [hist, hIdx]);
+
+  const redo = useCallback(() => {
+    if (hIdx >= hist.length - 1) return;
+    const idx = hIdx + 1; setHIdx(idx);
+    setProject(p => ({...p, elements: JSON.parse(hist[idx])}));
+    showToastMsg('Redo');
+  }, [hist, hIdx]);
+
+  let toastTO = useRef(null);
+  const showToastMsg = msg => { setToast(msg); clearTimeout(toastTO.current); toastTO.current = setTimeout(() => setToast(null), 2300); };
+
+  /* ── Element ops ── */
+  const updEl = useCallback((id, upd) => {
+    setProject(p => ({...p, elements: p.elements.map(e => e.id === id ? (typeof upd === 'function' ? upd(e) : {...e, ...upd}) : e)}));
+  }, []);
+
+  const updElH = useCallback((id, upd) => {
+    setProject(p => {
+      const newEls = p.elements.map(e => e.id === id ? {...e, ...upd} : e);
+      pushH(newEls); return {...p, elements: newEls};
+    });
+  }, [pushH]);
+
+  const delEl = useCallback(id => {
+    setProject(p => { const newEls = p.elements.filter(e => e.id !== id); pushH(newEls); return {...p, elements:newEls}; });
+    setSelId(null); setShowProp(false);
+  }, [pushH]);
+
+  const dupeEl = useCallback(id => {
+    setProject(p => {
+      const el = p.elements.find(e => e.id === id); if (!el) return p;
+      const ne = {...clone(el), id:uid(), x:el.x+18, y:el.y+18};
+      const newEls = [...p.elements, ne]; pushH(newEls); setSelId(ne.id); return {...p, elements:newEls};
+    });
+  }, [pushH]);
+
+  const addEl = useCallback(el => {
+    setProject(p => {
+      const maxZ = p.elements.reduce((m,e) => Math.max(m, e.zIndex||1), 0);
+      const ne = {...el, id:uid(), zIndex:maxZ+1, visible:true, locked:false};
+      const newEls = [...p.elements, ne]; pushH(newEls); setSelId(ne.id); return {...p, elements:newEls};
+    });
+  }, [pushH]);
+
+  const bringFwd = useCallback(id => {
+    setProject(p => {
+      const sorted = [...p.elements].sort((a,b) => (a.zIndex||1)-(b.zIndex||1));
+      const idx = sorted.findIndex(e => e.id === id);
+      if (idx < sorted.length - 1) {
+        const a = sorted[idx], b = sorted[idx+1];
+        const newEls = p.elements.map(e => e.id===a.id ? {...e,zIndex:b.zIndex||1} : e.id===b.id ? {...e,zIndex:a.zIndex||1} : e);
+        pushH(newEls); return {...p, elements:newEls};
+      }
+      return p;
+    });
+  }, [pushH]);
+
+  const sendBack = useCallback(id => {
+    setProject(p => {
+      const sorted = [...p.elements].sort((a,b) => (a.zIndex||1)-(b.zIndex||1));
+      const idx = sorted.findIndex(e => e.id === id);
+      if (idx > 0) {
+        const a = sorted[idx], b = sorted[idx-1];
+        const newEls = p.elements.map(e => e.id===a.id ? {...e,zIndex:b.zIndex||1} : e.id===b.id ? {...e,zIndex:a.zIndex||1} : e);
+        pushH(newEls); return {...p, elements:newEls};
+      }
+      return p;
+    });
+  }, [pushH]);
+
+  /* ── Canvas pos ── */
+  const getPos = useCallback(e => {
+    const c = canvasRef.current; if (!c) return {x:0, y:0};
+    const r = c.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: (cx - r.left) / zoom, y: (cy - r.top) / zoom };
+  }, [zoom]);
+
+  /* ── Insert handlers ── */
+  const insertShape = useCallback(preset => {
+    const cw = fullscreen ? window.innerWidth : dims.w;
+    const ch = fullscreen ? window.innerHeight : dims.h;
+    const w = preset.dw === 'full' ? cw - 20 : (preset.dw || 120);
+    const h2 = preset.dh || 60;
+    const base = { type:preset.id, x:Math.round(cw/2-w/2), y:Math.round(ch/3-h2/2), w, h:h2, fill:preset.fill||'#E2E8F0', stroke:preset.stroke||'transparent', strokeW:preset.strokeW||0, br:preset.br??4, opacity:1 };
+    if (preset.poly) base.poly = true;
+    addEl(base); setPanel(null); setTbOpen(false);
+  }, [addEl, dims, fullscreen]);
+
+  const insertIcon = useCallback(name => {
+    if (iconChangeId) { updEl(iconChangeId, {iconName:name}); setIconChangeId(null); setPanel(null); return; }
+    const cw = fullscreen ? window.innerWidth : dims.w;
+    const ch = fullscreen ? window.innerHeight : dims.h;
+    addEl({type:'icon', x:cw/2-24, y:ch/3-24, w:48, h:48, iconName:name, iconColor:'#334155', fill:'transparent', br:0, opacity:1});
+    setPanel(null); setTbOpen(false);
+  }, [addEl, updEl, dims, fullscreen, iconChangeId]);
+
+  const insertText = useCallback(style => {
+    const cw = fullscreen ? window.innerWidth : dims.w;
+    const ch = fullscreen ? window.innerHeight : dims.h;
+    addEl({type:'text', x:cw/2-80, y:ch/3-20, w:180, h:50, text:'', fontSize:style.size, fontWeight:style.weight, textColor:'#2C2416', textAlign:'left', fill:'transparent', br:0, opacity:1});
+    setPanel(null); setTbOpen(false);
+  }, [addEl, dims, fullscreen]);
+
+  const startArrowDraw = useCallback(() => { setPanel(null); setTbOpen(false); setDrawArrow('waiting'); }, []);
+  const startFreehand = useCallback(() => { setFhActive(true); setFhPts([]); setFhDrawing(false); }, []);
+
+  /* ── Canvas click ── */
+  const handleCanvasClick = useCallback(e => {
+    if (fhActive) return;
+    if (drawArrow) {
+      const pos = getPos(e);
+      if (drawArrow === 'waiting') { setDrawArrow({x1:pos.x, y1:pos.y}); }
+      else {
+        addEl({type:'arrow', x1:drawArrow.x1, y1:drawArrow.y1, x2:pos.x, y2:pos.y, x:Math.min(drawArrow.x1,pos.x), y:Math.min(drawArrow.y1,pos.y), w:Math.abs(pos.x-drawArrow.x1), h:Math.abs(pos.y-drawArrow.y1), color:'#6366F1', sw:2, dashed:false, bidir:false});
+        setDrawArrow(null);
+      }
+      return;
+    }
+    if (e.target === canvasRef.current || e.target.classList.contains('csurf')) {
+      setSelId(null); setEditId(null); setShowProp(false);
+    }
+  }, [fhActive, drawArrow, getPos, addEl]);
+
+  /* ── Mouse/touch events ── */
+  const handleMove = useCallback(e => {
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+    if (drawArrow && drawArrow !== 'waiting') setCursorPos(getPos(e));
+
+    if (fhDrawing && fhActive) {
+      const pos = getPos(e);
+      setFhPts(prev => {
+        const next = [...prev, [pos.x, pos.y]];
+        // draw stroke on fh canvas
+        const fc = fhCanvasRef.current;
+        if (fc && prev.length > 0) {
+          const ctx = fc.getContext('2d');
+          const last = prev[prev.length - 1];
+          ctx.strokeStyle = '#E8622A'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(pos.x, pos.y); ctx.stroke();
+        }
+        return next;
+      });
+      return;
+    }
+
+    if (!dragRef.current) return;
+    const dr = dragRef.current;
+    const dx = (clientX - dr.sx) / zoom, dy = (clientY - dr.sy) / zoom;
+
+    if (dr.isResize) {
+      const { id, handle, ox, oy, ow, oh } = dr;
+      let nx = ox, ny = oy, nw = ow, nh = oh;
+      if (handle.includes('e')) nw = Math.max(16, ow + dx);
+      if (handle.includes('s')) nh = Math.max(16, oh + dy);
+      if (handle.includes('w')) { nx = ox + dx; nw = Math.max(16, ow - dx); }
+      if (handle.includes('n')) { ny = oy + dy; nh = Math.max(16, oh - dy); }
+      updEl(id, {x:nx, y:ny, w:nw, h:nh});
+    } else {
+      const { id, ox, oy } = dr;
+      const target = els.find(e => e.id === id);
+      if (!target) return;
+      if (target.type === 'arrow') {
+        const ldx = dr.ldx || 0, ldy = dr.ldy || 0;
+        updEl(id, e2 => ({...e2, x1:e2.x1+dx-ldx, y1:e2.y1+dy-ldy, x2:e2.x2+dx-ldx, y2:e2.y2+dy-ldy}));
+        dr.ldx = dx; dr.ldy = dy;
+      } else {
+        const cw = fullscreen ? window.innerWidth : dims.w;
+        const ch2 = fullscreen ? window.innerHeight : dims.h;
+        updEl(id, { x: Math.max(0, Math.min(cw-10, ox+dx)), y: Math.max(0, Math.min(ch2-10, oy+dy)) });
+      }
+    }
+  }, [zoom, updEl, drawArrow, getPos, fhDrawing, fhActive, els, dims, fullscreen]);
+
+  const handleUp = useCallback(() => {
+    if (fhDrawing && fhActive) {
+      setFhDrawing(false);
+      const pts = fhPts;
+      if (pts.length > 8) {
+        const result = recognizeShape(pts);
+        if (result) {
+          const preset = SHAPES.find(s => s.id === result.type) || {fill:'#E2E8F0', br:4};
+          const base = {type:result.type, x:result.x, y:result.y, w:result.w, h:result.h, fill:preset.fill||'#E2E8F0', stroke:'transparent', strokeW:0, br:preset.br||4, opacity:1};
+          if (preset.poly) base.poly = true;
+          addEl(base);
+          showToastMsg(`✓ ${result.type.charAt(0).toUpperCase()+result.type.slice(1)} recognized`);
+        } else showToastMsg('Could not recognize — try again');
+      }
+      const fc = fhCanvasRef.current;
+      if (fc) { const ctx = fc.getContext('2d'); ctx.clearRect(0, 0, fc.width, fc.height); }
+      setFhPts([]);
+      return;
+    }
+    if (dragRef.current) pushH(els);
+    dragRef.current = null;
+  }, [fhDrawing, fhActive, fhPts, addEl, pushH, els]);
+
+  /* ── Freehand canvas down ── */
+  const handleFhDown = useCallback(e => {
+    if (!fhActive) return;
+    e.preventDefault(); e.stopPropagation();
+    const pos = getPos(e);
+    setFhDrawing(true);
+    setFhPts([[pos.x, pos.y]]);
+    const fc = fhCanvasRef.current;
+    if (fc) { const ctx = fc.getContext('2d'); ctx.clearRect(0, 0, fc.width, fc.height); }
+  }, [fhActive, getPos]);
+
+  /* ── Element down ── */
+  const handleElDown = useCallback((e, id, handle) => {
+    e.stopPropagation();
+    if (fhActive || drawArrow) return;
+    if (handle) {
+      const target = els.find(el => el.id === id);
+      if (!target) return;
+      dragRef.current = { isResize:true, id, handle, sx:e.touches?e.touches[0].clientX:e.clientX, sy:e.touches?e.touches[0].clientY:e.clientY, ox:target.x, oy:target.y, ow:target.w, oh:target.h };
+      return;
+    }
+    setSelId(id); setShowProp(false);
+    const target = els.find(el => el.id === id);
+    if (!target || target.locked) return;
+    dragRef.current = { isResize:false, id, sx:e.touches?e.touches[0].clientX:e.clientX, sy:e.touches?e.touches[0].clientY:e.clientY, ox:target.x, oy:target.y, ldx:0, ldy:0 };
+  }, [els, fhActive, drawArrow]);
+
+  const handleElDbl = useCallback(id => {
+    const el = els.find(e => e.id === id); if (!el) return;
+    if (el.type === 'text') setEditId(id);
+    else if (el.type === 'icon') { setIconChangeId(id); setPanel('icons'); setTbOpen(true); }
+    else setShowProp(true);
+  }, [els]);
+
+  const selEl = els.find(e => e.id === selId) || null;
+
+  /* ── Export ── */
+  const doExport = useCallback(async () => {
+    const cw = dims.w, ch = dims.h;
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = project.background || '#F8FAFC'; ctx.fillRect(0, 0, cw, ch);
+    [...els].sort((a,b) => (a.zIndex||1)-(b.zIndex||1)).filter(e => e.visible !== false).forEach(el => {
+      ctx.save(); ctx.globalAlpha = el.opacity ?? 1;
+      const rr = (x,y,w,h,r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x,y,w,h,r); else ctx.rect(x,y,w,h); };
+      if (['rect','square','squircle','card','pill','bar'].includes(el.type)) {
+        ctx.fillStyle = el.fill||'#E2E8F0'; rr(el.x,el.y,el.w,el.h,el.br||0); ctx.fill();
+        if (el.strokeW) { ctx.strokeStyle=el.stroke||'transparent'; ctx.lineWidth=el.strokeW; ctx.stroke(); }
+      } else if (el.type === 'circle') {
+        ctx.fillStyle=el.fill||'#E2E8F0'; ctx.beginPath(); ctx.ellipse(el.x+el.w/2,el.y+el.h/2,el.w/2,el.h/2,0,0,2*Math.PI); ctx.fill();
+      } else if (el.poly) {
+        const d = polyPath(el.type, el.w, el.h);
+        ctx.save(); ctx.translate(el.x,el.y); ctx.fillStyle=el.fill||'#E2E8F0'; ctx.fill(new Path2D(d)); ctx.restore();
+      } else if (el.type === 'imgbox') {
+        ctx.fillStyle=el.fill||'#CBD5E1'; rr(el.x,el.y,el.w,el.h,el.br||8); ctx.fill();
+        ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.moveTo(el.x,el.y); ctx.lineTo(el.x+el.w,el.y+el.h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(el.x+el.w,el.y); ctx.lineTo(el.x,el.y+el.h); ctx.stroke();
+      } else if (el.type === 'text') {
+        if (el.fill&&el.fill!=='transparent') { ctx.fillStyle=el.fill; rr(el.x,el.y,el.w,el.h,el.br||0); ctx.fill(); }
+        ctx.fillStyle=el.textColor||'#2C2416'; ctx.font=`${el.fontWeight||'normal'} ${el.fontSize||14}px 'Caveat',cursive`;
+        ctx.textAlign=el.textAlign||'left';
+        (el.text||'').split('\n').forEach((line,i) => { const tx = el.textAlign==='center'?el.x+el.w/2:el.textAlign==='right'?el.x+el.w-4:el.x+4; ctx.fillText(line,tx,el.y+4+(el.fontSize||14)+i*(el.fontSize||14)*1.4); });
+      } else if (el.type === 'arrow') {
+        ctx.strokeStyle=el.color||'#6366F1'; ctx.lineWidth=el.sw||2;
+        if (el.dashed) ctx.setLineDash([7,4]);
+        ctx.beginPath(); ctx.moveTo(el.x1,el.y1); ctx.lineTo(el.x2,el.y2); ctx.stroke(); ctx.setLineDash([]);
+        const ang = Math.atan2(el.y2-el.y1,el.x2-el.x1), sz = 9;
+        ctx.fillStyle=el.color||'#6366F1'; ctx.beginPath(); ctx.moveTo(el.x2,el.y2);
+        ctx.lineTo(el.x2-sz*Math.cos(ang-Math.PI/6),el.y2-sz*Math.sin(ang-Math.PI/6));
+        ctx.lineTo(el.x2-sz*Math.cos(ang+Math.PI/6),el.y2-sz*Math.sin(ang+Math.PI/6));
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    });
+    const a = document.createElement('a'); a.download = `${project.name.replace(/\s+/g,'-')}.png`; a.href = c.toDataURL('image/png'); a.click();
+    showToastMsg('Downloaded!');
+  }, [els, project, dims]);
+
+  const cw = fullscreen ? window.innerWidth : dims.w;
+  const ch = fullscreen ? window.innerHeight : dims.h;
+
+  /* ── Mini toolbar position ── */
+  const eltbStyle = useMemo(() => {
+    if (!selEl) return null;
+    const scrollEl = document.querySelector('.cscroll');
+    const sw = scrollEl ? scrollEl.clientWidth : window.innerWidth;
+    const frameLeft = sw / 2 - cw * zoom / 2;
+    let lx, ty;
+    if (selEl.type === 'arrow') {
+      lx = frameLeft + ((selEl.x1 + selEl.x2) / 2) * zoom;
+      ty = Math.min(selEl.y1, selEl.y2) * zoom - 18;
+    } else {
+      lx = frameLeft + (selEl.x + selEl.w / 2) * zoom;
+      ty = selEl.y * zoom - 18;
+    }
+    return { left: lx, top: Math.max(62, 65 + ty) };
+  }, [selEl, zoom, cw]);
+
+  return html`
+    <div class=${'editor' + (fullscreen?' fs':'')}>
+      <div class="topbar">
+        <button class="tbk" onClick=${onBack}>${h(Ic,{n:'back',s:12})}</button>
+        <div class="tproj">${project.name}</div>
+        <div class="tdiv"></div>
+        <div class="schip">
+          <div class=${'sdot'+(saved?'':' p')}></div>
+          ${saved ? 'Saved' : 'Saving…'}
+        </div>
+        <div class="tdiv hide-xs"></div>
+        <button class="tbtn gh" onClick=${() => setFullscreen(v => !v)}>
+          ${h(Ic, {n:fullscreen?'fsExit':'fs', s:10})}
+          ${fullscreen ? 'Exit' : 'Focus'}
+        </button>
+        <div class="tdiv hide-xs"></div>
+        <button class="tbtn dk" onClick=${doExport}>
+          ${h(Ic,{n:'dl',s:10,c:'#fff'})} Export
+        </button>
+      </div>
+
+      <div class="zf">
+        <button class="zbtn" onClick=${() => setZoom(z => Math.max(0.15, +(z-0.1).toFixed(2)))}>–</button>
+        <span class="zpct">${Math.round(zoom*100)}%</span>
+        <button class="zbtn" onClick=${() => setZoom(z => Math.min(2, +(z+0.1).toFixed(2)))}>+</button>
+      </div>
+
+      <div class=${'cscroll'+(fhActive?' fh':'')+(drawArrow?' ar':'')}
+        onClick=${handleCanvasClick}
+        onMouseMove=${handleMove}
+        onTouchMove=${e => {e.preventDefault(); handleMove(e);}}
+        onMouseUp=${handleUp}
+        onTouchEnd=${handleUp}
+      >
+        <div class="frame" style=${{transform:`scale(${zoom})`}}>
+          <div class=${'chrome'+(fullscreen?' bare':project.device==='mobile'?' mob':' desk')}>
+            ${!fullscreen && project.device === 'mobile' && html`<div class="notch"></div><div class="homebar"></div>`}
+            ${!fullscreen && project.device === 'desktop' && html`
+              <div class="menubar">
+                <div class="wdot" style="background:#FF5F57"></div>
+                <div class="wdot" style="background:#FEBC2E"></div>
+                <div class="wdot" style="background:#28C840"></div>
+              </div>
+            `}
+            <div ref=${canvasRef} class="csurf" style=${{width:cw, height:ch, background:project.background||'#F8FAFC'}}>
+              ${[...els].sort((a,b) => (a.zIndex||1)-(b.zIndex||1)).filter(e => e.visible !== false && e.type !== 'arrow').map(el =>
+                h(CanvasEl, {key:el.id, el, selected:selId===el.id, editingId:editId, onDown:handleElDown, onDblClick:handleElDbl, onTextChange:(id,v)=>updEl(id,{text:v})})
+              )}
+              ${h(ArrowLayer, {elements:els, selectedId:selId, onSelect:id=>{setSelId(id);setShowProp(false);}, drawingArrow:drawArrow!=='waiting'?drawArrow:null, cursorPos})}
+              <canvas ref=${fhCanvasRef} class=${'fhc'+(fhActive?' on':'')} width=${cw} height=${ch}
+                onMouseDown=${handleFhDown} onTouchStart=${e=>{e.preventDefault();handleFhDown(e);}}/>
+              <div style="position:absolute;top:${!fullscreen&&project.device==='mobile'?36:7}px;right:7px;z-index:60">
+                <div style="width:17px;height:17px;border-radius:4px;background:${project.background||'#F8FAFC'};border:1.5px solid rgba(0,0,0,.12);position:relative;overflow:hidden;cursor:pointer">
+                  <input type="color" style="position:absolute;inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px);opacity:0;cursor:pointer" value=${project.background||'#F8FAFC'} onChange=${e=>setProject(p=>({...p,background:e.target.value}))}/>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        ${selEl && !showProp && eltbStyle && html`
+          <div class="eltb" style=${eltbStyle}>
+            <button class="etbtn" onClick=${()=>setShowProp(true)} title="Style">${h(Ic,{n:'edit',s:11})}</button>
+            <div class="etdv"></div>
+            <button class="etbtn" onClick=${()=>dupeEl(selId)} title="Duplicate">${h(Ic,{n:'copy',s:11})}</button>
+            <button class="etbtn" onClick=${()=>bringFwd(selId)} title="Bring forward">${h(Ic,{n:'up',s:11})}</button>
+            <button class="etbtn" onClick=${()=>sendBack(selId)} title="Send back">${h(Ic,{n:'down',s:11})}</button>
+            <div class="etdv"></div>
+            <button class="etbtn red" onClick=${()=>delEl(selId)} title="Delete">${h(Ic,{n:'trash',s:11})}</button>
+          </div>
+        `}
+      </div>
+
+      <div class="float-bar">
+        ${tbOpen && panel && html`
+          <div class="ins-panels">
+            ${panel==='shapes' && h(ShapesPanel, {onInsert:insertShape, onClose:()=>setPanel(null)})}
+            ${panel==='icons' && h(IconsPanel, {onInsert:insertIcon, onClose:()=>{setPanel(null);setIconChangeId(null);}})}
+            ${panel==='text' && h(TextPanel, {onInsert:insertText, onClose:()=>setPanel(null)})}
+            ${panel==='freehand' && h(FreehandPanel, {onStart:startFreehand, onClose:()=>{setPanel(null);setFhActive(false);}, active:fhActive})}
+            ${panel==='arrow' && h(ArrowPanel, {onStart:startArrowDraw, onClose:()=>setPanel(null)})}
+          </div>
+        `}
+        ${tbOpen && html`
+          <div class="ur-row">
+            <button class="ur-btn" onClick=${undo} disabled=${hIdx<=0}>${h(Ic,{n:'undo',s:13})}</button>
+            <button class="ur-btn" onClick=${redo} disabled=${hIdx>=hist.length-1}>${h(Ic,{n:'redo',s:13})}</button>
+          </div>
+        `}
+        <div class=${'pill'+(tbOpen?'':' cl')}>
+          <button class="ptog" onClick=${()=>{setTbOpen(v=>!v); if(tbOpen){setPanel(null);setFhActive(false);}}}>
+            ${tbOpen ? '×' : '+'}
+          </button>
+          <div class="ptools">
+            ${[
+              {id:'shapes', label:'Shapes', icon:h('svg',{width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'},h('rect',{x:3,y:3,width:8,height:8,rx:1.5}),h('circle',{cx:17,cy:7,r:4}),h('rect',{x:3,y:14,width:18,height:7,rx:3.5}))},
+              {id:'icons',  label:'Icons',  icon:h(Ic,{n:'star',s:16,c:'currentColor'})},
+              {id:'text',   label:'Text',   icon:h('svg',{width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round'},h('polyline',{points:'4 7 4 4 20 4 20 7'}),h('line',{x1:9,y1:20,x2:15,y2:20}),h('line',{x1:12,y1:4,x2:12,y2:20}))},
+            ].map(t => html`
+              <button key=${t.id} class=${'pbtn'+(panel===t.id?' on':'')} onClick=${()=>setPanel(p=>p===t.id?null:t.id)}>
+                ${t.icon}<span class="pb-lbl">${t.label}</span>
+              </button>
+            `)}
+            <div class="pdv"></div>
+            <button class=${'pbtn'+(fhActive?' on':'')} onClick=${()=>setPanel(p=>p==='freehand'?null:'freehand')}>
+              ${h(Ic,{n:'pen',s:16,c:'currentColor'})}<span class="pb-lbl">Draw</span>
+            </button>
+            <button class=${'pbtn'+(drawArrow?' on':'')} onClick=${()=>setPanel(p=>p==='arrow'?null:'arrow')}>
+              ${h(Ic,{n:'arrow',s:16,c:'currentColor'})}<span class="pb-lbl">Arrow</span>
+            </button>
+            <div class="pdv"></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:1px;padding:0 3px;position:relative">
+              <div style=${{width:19,height:19,borderRadius:5,background:project.background||'#F8FAFC',border:'2px solid rgba(255,255,255,.3)',position:'relative',overflow:'hidden'}}>
+                <input type="color" style="position:absolute;inset:-5px;width:calc(100%+10px);height:calc(100%+10px);opacity:0;cursor:pointer" value=${project.background||'#F8FAFC'} onChange=${e=>setProject(p=>({...p,background:e.target.value}))}/>
+              </div>
+              <span class="pb-lbl" style="color:rgba(255,255,255,.45)">BG</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      ${showProp && selEl && h(PropSheet, {el:selEl, onUpdate:updElH, onDelete:delEl, onDuplicate:dupeEl, onChangeIcon:id=>{setIconChangeId(id);setPanel('icons');setShowProp(false);setTbOpen(true);}, onClose:()=>setShowProp(false)})}
+
+      ${drawArrow && html`<div class="toast">${drawArrow==='waiting'?'👆 Tap start point':'👆 Tap end point  ·  Esc to cancel'}</div>`}
+      ${fhActive && !fhDrawing && !drawArrow && html`<div class="toast">✏️ Draw a shape  ·  Esc to cancel</div>`}
+      ${toast && !drawArrow && !fhActive && html`<div class="toast fade">${toast}</div>`}
+    </div>
+  `;
+}
+
+/* ─── App ─── */
+function App() {
+  const [open, setOpen] = useState(null);
+  return open
+    ? h(Editor, { project: open, onBack: () => setOpen(null) })
+    : h(Dashboard, { onOpen: setOpen });
+}
+
+render(h(App, null), document.getElementById('app'));
+</script>
+</body>
+</html>
